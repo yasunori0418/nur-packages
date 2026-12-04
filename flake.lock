@@ -358,11 +358,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795640403,
-        "narHash": "sha256-J19hiG9Q3WWsh3o1xZHZ61ECc1sbE8hKa2g54P8zvpc=",
+        "lastModified": 1796316365,
+        "narHash": "sha256-q3WoKJ7XFxvsR2et13a5CdTyliS9Ww/ec+kFrlIb/NY=",
         "owner": "cledouarec",
         "repo": "sara",
-        "rev": "e5486d9539b060bd04837dbdbb21df8283aa5aee",
+        "rev": "359cbc7f6836c02a31b3d4665c0075eac2cb6182",
         "type": "github"
       },
       "original": {
@@ -496,11 +496,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796284570,
-        "narHash": "sha256-x0yUPVCt7Kg4fSXLlsK6thEaG4bBudSFIsy/VEG1ebc=",
+        "lastModified": 1796325465,
+        "narHash": "sha256-UH2BoLhWmbRGMfQtlLM4ydan3eREEfg8SrBharBfALw=",
         "owner": "max-sixty",
         "repo": "worktrunk",
-        "rev": "d3e00a741969170fec42ad09b0ac40cbe2205164",
+        "rev": "9bd047827d27734c5e5dba5f9ac057b00846637a",
         "type": "github"
       },
       "original": {
