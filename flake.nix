@@ -10,7 +10,6 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-update.url = "github:Mic92/nix-update";
     vim-overlay.url = "github:kawarimidoll/vim-overlay";
     deno-overlay = {
       url = "github:haruki7049/deno-overlay";
@@ -55,7 +54,6 @@
         ] (system: f nixpkgs.legacyPackages.${system});
       treefmtEval = forAllSystems (pkgs: inputs.treefmt-nix.lib.evalModule pkgs ./treefmt.nix);
       nixUnitFor = pkgs: inputs.nix-unit.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      nixUpdateFor = pkgs: inputs.nix-update.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
       # narinfo が未登録のパッケージだけを含む matrix フラグメント
       # （[{package,system,os}]）を stdout に出力する app。
@@ -140,7 +138,7 @@
           name = "update-packages";
           runtimeInputs = with pkgs; [
             nvfetcher
-            (nixUpdateFor pkgs)
+            nix-update
             git
             nix
             jq
@@ -148,7 +146,7 @@
           text = ''
             set -euo pipefail
             # devShell (direnv) 由来の PYTHONPATH が残っていると、runtimeInputs の
-            # パッチ済み nix-update より別ビルドの nix_update モジュールが優先される。
+            # nix-update より別ビルドの nix_update モジュールが優先される。
             unset PYTHONPATH
             if ! root="$(git rev-parse --show-toplevel 2>/dev/null)"; then
               echo "ERROR: git リポジトリ内で実行してください" >&2
@@ -175,7 +173,7 @@
             with pkgs;
             [
               nvfetcher
-              (nixUpdateFor pkgs)
+              nix-update
               cachix
               nix-unit
             ];
