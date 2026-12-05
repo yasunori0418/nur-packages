@@ -26,7 +26,6 @@ SOURCES_JSON="_sources/generated.json"
 # パッケージを追加したときはここで対応付けを表現する。
 declare -A HASH_PKGS=(
     [k1Low-deck]=k1Low-deck
-    [cchook]=cchook
     [secretlint]=secretlint
     [roots]=roots
     [laminate]=laminate
