@@ -8,15 +8,15 @@
 {
   k1Low-deck = {
     pname = "k1Low-deck";
-    version = "134c6eb775eda3c98e38e2df4b2b9459539c13e4";
+    version = "b47e1c9b3913e6b26f81f8cd34a00a53889c50a2";
     src = fetchFromGitHub {
       owner = "k1LoW";
       repo = "deck";
-      rev = "134c6eb775eda3c98e38e2df4b2b9459539c13e4";
+      rev = "b47e1c9b3913e6b26f81f8cd34a00a53889c50a2";
       fetchSubmodules = false;
-      sha256 = "sha256-VjccUwPVeQLt9sv2CT5yqP2/e/LTeBfKUQu6DKjICoI=";
+      sha256 = "sha256-DwsFmzoB1b/48fXkoKtXxWjIeLbFdL5Y68yAAxXWMrg=";
     };
-    date = "2026-11-18";
+    date = "2026-12-04";
   };
   laminate = {
     pname = "laminate";

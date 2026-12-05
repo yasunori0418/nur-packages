@@ -7,7 +7,7 @@
 (buildGoModule.override { go = go_1_26; }) {
   inherit (sources.k1Low-deck) pname version src;
 
-  vendorHash = "sha256-6Rl+vY04q2AnG+KvX8VxVDYgLXx2+oE8bKM4tI2HpV4=";
+  vendorHash = "sha256-kQB6+WB3oGHev6kgDgVZsFEyI8EgurP9f4cGS3D5CoI=";
 
   ldflags = [
     "-s"
