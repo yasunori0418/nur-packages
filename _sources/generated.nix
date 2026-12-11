@@ -8,15 +8,15 @@
 {
   k1Low-deck = {
     pname = "k1Low-deck";
-    version = "b47e1c9b3913e6b26f81f8cd34a00a53889c50a2";
+    version = "d2c6e571ca28589a4cefca4981478001bb2bd4aa";
     src = fetchFromGitHub {
       owner = "k1LoW";
       repo = "deck";
-      rev = "b47e1c9b3913e6b26f81f8cd34a00a53889c50a2";
+      rev = "d2c6e571ca28589a4cefca4981478001bb2bd4aa";
       fetchSubmodules = false;
-      sha256 = "sha256-DwsFmzoB1b/48fXkoKtXxWjIeLbFdL5Y68yAAxXWMrg=";
+      sha256 = "sha256-qlq/S9fKgcsh7/PkYAhc9ccanG09tBCY4eKIiSQ5VzE=";
     };
-    date = "2026-12-04";
+    date = "2026-12-11";
   };
   laminate = {
     pname = "laminate";
@@ -55,13 +55,13 @@
   };
   safe-chain = {
     pname = "safe-chain";
-    version = "1.5.30";
+    version = "1.5.31";
     src = fetchFromGitHub {
       owner = "AikidoSec";
       repo = "safe-chain";
-      rev = "1.5.30";
+      rev = "1.5.31";
       fetchSubmodules = false;
-      sha256 = "sha256-HMVnsRXZC6r+2OAbVyuQ4Ux2cKEzoZgvwMRdXhr0dLE=";
+      sha256 = "sha256-mMKFLxpZENI4donrf+4KxnYig3o0/C90VfYWLli7o48=";
     };
   };
   secretlint = {

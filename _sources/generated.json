@@ -1,7 +1,7 @@
 {
   "k1Low-deck": {
     "cargoLock": null,
-    "date": "2026-12-04",
+    "date": "2026-12-11",
     "extract": null,
     "name": "k1Low-deck",
     "passthru": null,
@@ -13,12 +13,12 @@
       "name": null,
       "owner": "k1LoW",
       "repo": "deck",
-      "rev": "b47e1c9b3913e6b26f81f8cd34a00a53889c50a2",
-      "sha256": "sha256-DwsFmzoB1b/48fXkoKtXxWjIeLbFdL5Y68yAAxXWMrg=",
+      "rev": "d2c6e571ca28589a4cefca4981478001bb2bd4aa",
+      "sha256": "sha256-qlq/S9fKgcsh7/PkYAhc9ccanG09tBCY4eKIiSQ5VzE=",
       "sparseCheckout": [],
       "type": "github"
     },
-    "version": "b47e1c9b3913e6b26f81f8cd34a00a53889c50a2"
+    "version": "d2c6e571ca28589a4cefca4981478001bb2bd4aa"
   },
   "laminate": {
     "cargoLock": null,
@@ -97,12 +97,12 @@
       "name": null,
       "owner": "AikidoSec",
       "repo": "safe-chain",
-      "rev": "1.5.30",
-      "sha256": "sha256-HMVnsRXZC6r+2OAbVyuQ4Ux2cKEzoZgvwMRdXhr0dLE=",
+      "rev": "1.5.31",
+      "sha256": "sha256-mMKFLxpZENI4donrf+4KxnYig3o0/C90VfYWLli7o48=",
       "sparseCheckout": [],
       "type": "github"
     },
-    "version": "1.5.30"
+    "version": "1.5.31"
   },
   "secretlint": {
     "cargoLock": null,
