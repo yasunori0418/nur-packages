@@ -461,11 +461,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797210541,
-        "narHash": "sha256-KjggSYm7g20trnUAIRHiv/lX8mL4SoL4f5N9WJt/kHc=",
+        "lastModified": 1797233726,
+        "narHash": "sha256-3EWJ1rb2o697WLIpnk9t+rw5YsFfZZ+8rIWh7k16RjA=",
         "owner": "max-sixty",
         "repo": "worktrunk",
-        "rev": "aa4ec83c36fd13e91551b9434a5d47b4233e460c",
+        "rev": "10e63c9223408ae83c81bc89403ff184e0c90c49",
         "type": "github"
       },
       "original": {
