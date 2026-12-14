@@ -1,7 +1,7 @@
 {
   "k1Low-deck": {
     "cargoLock": null,
-    "date": "2026-12-11",
+    "date": "2026-12-12",
     "extract": null,
     "name": "k1Low-deck",
     "passthru": null,
@@ -13,12 +13,12 @@
       "name": null,
       "owner": "k1LoW",
       "repo": "deck",
-      "rev": "d2c6e571ca28589a4cefca4981478001bb2bd4aa",
-      "sha256": "sha256-qlq/S9fKgcsh7/PkYAhc9ccanG09tBCY4eKIiSQ5VzE=",
+      "rev": "44183fc52c6bb10601bdac241588af97b81041b6",
+      "sha256": "sha256-+Can20NWswq+GvK4WDM57j8apJVwM3pZ1msNZHjSb4k=",
       "sparseCheckout": [],
       "type": "github"
     },
-    "version": "d2c6e571ca28589a4cefca4981478001bb2bd4aa"
+    "version": "44183fc52c6bb10601bdac241588af97b81041b6"
   },
   "laminate": {
     "cargoLock": null,
