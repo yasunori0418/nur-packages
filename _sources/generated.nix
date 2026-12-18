@@ -32,15 +32,15 @@
   };
   pict = {
     pname = "pict";
-    version = "ab76c2548f551fcb46314e58653a1bd1172f3a72";
+    version = "77dfe5117b8191330f842a21ce8512ed53dde948";
     src = fetchFromGitHub {
       owner = "microsoft";
       repo = "pict";
-      rev = "ab76c2548f551fcb46314e58653a1bd1172f3a72";
+      rev = "77dfe5117b8191330f842a21ce8512ed53dde948";
       fetchSubmodules = false;
-      sha256 = "sha256-wupY9aMEGsdSmCbBigkAnzBeNEvFSK1qQz2R++3EGjU=";
+      sha256 = "sha256-zYD/Cm6jKdZZtAvpnGADwxf8GCNcNZApGXow7HHoPJo=";
     };
-    date = "2026-09-08";
+    date = "2026-12-17";
   };
   roots = {
     pname = "roots";
