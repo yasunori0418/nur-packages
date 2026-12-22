@@ -55,13 +55,13 @@
   };
   safe-chain = {
     pname = "safe-chain";
-    version = "1.5.31";
+    version = "1.5.32";
     src = fetchFromGitHub {
       owner = "AikidoSec";
       repo = "safe-chain";
-      rev = "1.5.31";
+      rev = "1.5.32";
       fetchSubmodules = false;
-      sha256 = "sha256-mMKFLxpZENI4donrf+4KxnYig3o0/C90VfYWLli7o48=";
+      sha256 = "sha256-ISSFDIQt55PG2hDxA2QvOxiaUTzoHFBbA0CDAZz0tCA=";
     };
   };
   secretlint = {
