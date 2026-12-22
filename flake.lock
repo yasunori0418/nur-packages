@@ -2,11 +2,11 @@
   "nodes": {
     "crane": {
       "locked": {
-        "lastModified": 1796168165,
-        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
+        "lastModified": 1797383977,
+        "narHash": "sha256-u1XjFo2JhkMnUTMTEdR1GiI5LOnFJf24fobt1D9U9OQ=",
         "owner": "ipetkov",
         "repo": "crane",
-        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
+        "rev": "d998cece3aa3e1b6bbb405f361af53b7e3682406",
         "type": "github"
       },
       "original": {
@@ -303,11 +303,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1797752985,
-        "narHash": "sha256-7OztTGEjvu6ZBxzPvShvTuGO+hN85R8HHRMrDNWEkFQ=",
+        "lastModified": 1797928851,
+        "narHash": "sha256-pXkQXqGyuZ4H110nYi+pavdaaCNVsfbCxShLK3Ay378=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "61811966f23788444354669db4eaaa843e5a45fb",
+        "rev": "89ad41d86bb5421d52198948dcbaf30279c071cc",
         "type": "github"
       },
       "original": {
@@ -420,11 +420,11 @@
         "vim-src": "vim-src"
       },
       "locked": {
-        "lastModified": 1797743169,
-        "narHash": "sha256-PN65rqa3tQ5r0BDrKFZvrCj48z+S3xMwpylA8nzVrqU=",
+        "lastModified": 1797922750,
+        "narHash": "sha256-Gr+bwxPIVTFNLv+xIwCCUjYE7MiTJfcOF61DbfpiWEk=",
         "owner": "kawarimidoll",
         "repo": "vim-overlay",
-        "rev": "750c574f1dbe8d3ffef99bdccf494df2a8283406",
+        "rev": "01f3bd72fdc9d886ef100de40f12531126300317",
         "type": "github"
       },
       "original": {
@@ -436,11 +436,11 @@
     "vim-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797701897,
-        "narHash": "sha256-B5viWcZns2Av+WZ2b98VLuqoK6nGaXBH+cqw2D+X/XY=",
+        "lastModified": 1797870417,
+        "narHash": "sha256-PVMttbFXMPYPNDZlYEKq0V6bsnFLPQBQptufDCHB77g=",
         "owner": "vim",
         "repo": "vim",
-        "rev": "809ce58905b232000fbf501b031405cf2bc99c7b",
+        "rev": "ee9434ead6e04fd7fe0a95e71835e9782f7baa40",
         "type": "github"
       },
       "original": {
@@ -461,11 +461,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797777266,
-        "narHash": "sha256-GFjNWW1TE377hqHuAaZ6hCwu48sVHdEYohXoOUhR1hU=",
+        "lastModified": 1797932872,
+        "narHash": "sha256-IqZpfNCvcGqUv5ubLcV9v3QBXjuWk7tHOk4xKHd23ys=",
         "owner": "max-sixty",
         "repo": "worktrunk",
-        "rev": "cd2e7612361fdb5b2ef342ba166362d106700adb",
+        "rev": "ea767feb4c78051d549c031dc5cf1d8c9013c992",
         "type": "github"
       },
       "original": {
