@@ -8,10 +8,12 @@ on:
     paths:
       - "flake.lock"
       - "**.nix"
+      - "apps/**"
 
 jobs:
   test:
-    # lib の純粋関数のテストだけで OS に依存しないため、linux のみで実行する
+    # lib の純粋関数と、外部コマンドをスタブにしたシェルスクリプトのテストだけで
+    # OS に依存しないため、linux のみで実行する
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,3 +25,6 @@ jobs:
 
       - name: Run nix-unit
         run: nix build .#checks.x86_64-linux.nix-unit
+
+      - name: Run bats
+        run: nix build .#checks.x86_64-linux.bats
