@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 個人用NUR（Nix User Repository）。カスタムNixパッケージ、ライブラリ関数、NixOSモジュール、オーバーレイを含む。
 
