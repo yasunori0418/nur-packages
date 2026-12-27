@@ -37,4 +37,4 @@
 
 - action の依存は `.github/workflows/actions.lock` で管理する。`uses:` を変更したら `gh actions-lock` で再生成し、`gh actions-lock --verify` を通す
 - リポジトリ内の composite action は `$/.github/actions/<name>` で参照する（`./` では lock の対象にならない）
-- `cachix-push.yml` は再利用ワークフローで、`cachix-push-linux.yml` と `cachix-push-macos.yml` から呼び出す。macOS ランナーの不足が Linux の結果に影響しないよう分けている
+- cachix への push は `cachix-push.yml` が行い、`main` への push では linux と macos を matrix で並列に、手動実行では選んだ OS だけを実行する。OS ごとの処理は `cachix-push-reusable.yml` に書く

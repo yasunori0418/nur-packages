@@ -3,12 +3,11 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
-    '.github/workflows/cachix-push-linux.yml': []
-    '.github/workflows/cachix-push-macos.yml': []
-    '.github/workflows/cachix-push.yml':
+    '.github/workflows/cachix-push-reusable.yml':
         - 'actions/checkout@v7.0.1'
         - 'cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d'
         - 'nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9'
+    '.github/workflows/cachix-push.yml': []
     '.github/workflows/kotlin-lsp-hash.yml':
         - 'actions/checkout@v7.0.1'
         - 'nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9'
