@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 # パッケージ更新スクリプト:
 #   1) nvfetcher で src/version/sha256 を並列更新
 #   2) 更新されたソースに対応するパッケージだけ派生固有 hash
@@ -7,8 +7,12 @@
 #   4) 差分を表示 (コミットは手動)
 #
 # `nix run .#update-packages` から呼ばれる想定。nvfetcher / nix-update / nix /
-# jq は呼び出し元の PATH に揃っていることを前提とする (flake の app 側で注入)。
+# jq は PATH に揃っていることを前提とする (default.nix の runtimeInputs で注入)。
 set -euo pipefail
+
+# devShell (direnv) 由来の PYTHONPATH が残っていると、runtimeInputs の
+# nix-update より別ビルドの nix_update モジュールが優先される。
+unset PYTHONPATH
 
 # リポジトリルートを特定 (git 前提)
 if ! ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"; then
