@@ -1,0 +1,23 @@
+name: Cachix Push (Linux)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "flake.lock"
+      - "**.nix"
+  workflow_dispatch:
+
+concurrency:
+  group: cachix-push-linux-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cachix-push:
+    uses: ./.github/workflows/cachix-push.yml
+    with:
+      os: ubuntu-latest
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      NIX_ACCESS_TOKEN: ${{ secrets.NIX_ACCESS_TOKEN }}
