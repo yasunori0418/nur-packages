@@ -22,10 +22,10 @@ jobs:
     outputs:
       matrix: ${{ steps.compute.outputs.matrix }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
 
       - name: Setup Nix
-        uses: ./.github/actions/setup-nix-quick
+        uses: $/.github/actions/setup-nix-quick
         with:
           nix-access-token: ${{ secrets.NIX_ACCESS_TOKEN }}
 
@@ -46,10 +46,10 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
 
       - name: Setup Nix
-        uses: ./.github/actions/setup-nix-quick-cachix
+        uses: $/.github/actions/setup-nix-quick-cachix
         with:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
           nix-access-token: ${{ secrets.NIX_ACCESS_TOKEN }}
