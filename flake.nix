@@ -71,6 +71,8 @@
           packages = lib.filterAttrs (_: lib.isDerivation) config.legacyPackages;
 
           devShells.default = pkgs.mkShell {
+            # `bats --recursive apps` を手元で実行できるようにする。
+            inputsFrom = [ config.checks.bats ];
             packages = with pkgs; [
               nvfetcher
               nix-update

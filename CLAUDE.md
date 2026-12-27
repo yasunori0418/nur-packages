@@ -5,6 +5,7 @@
 ## ディレクトリ構造
 
 - `pkgs/` - パッケージ定義
+- `apps/` - flakeのapp定義（シェルスクリプトとbatsテスト付き）
 - `lib/` - カスタムNixライブラリ関数（テストファイル付き）
 - `modules/` - NixOSモジュール
 - `overlays/` - Nixpkgsオーバーレイ
