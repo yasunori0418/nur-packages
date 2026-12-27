@@ -45,6 +45,8 @@ jobs:
 
   collect:
     needs: plan
+    # macOS ランナーを確保できず plan の一部が落ちても、成功した system の分だけで続行する
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.merge.outputs.matrix }}
@@ -58,12 +60,16 @@ jobs:
       # 各 system のフラグメント配列を 1 つの matrix(include) に集約
       - name: Merge fragments
         id: merge
-        run: echo "matrix={\"include\":$(jq -c -s 'add' frags/*.json)}" >> "$GITHUB_OUTPUT"
+        # フラグメントが 1 つも無ければ、代入の時点で jq の失敗を拾ってジョブを落とす
+        run: |
+          include="$(jq -c -s 'add' frags/*.json)"
+          echo "matrix={\"include\":${include}}" >> "$GITHUB_OUTPUT"
 
   build-and-push:
     needs: collect
+    # 暗黙の success() は上流の plan の失敗でも skip するため、!cancelled() で外して collect の成否だけを見る。
     # 全てキャッシュ済なら include が空配列になり matrix がエラーになるためガードする
-    if: ${{ fromJSON(needs.collect.outputs.matrix).include[0] != null }}
+    if: ${{ !cancelled() && needs.collect.result == 'success' && fromJSON(needs.collect.outputs.matrix).include[0] != null }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.collect.outputs.matrix) }}
