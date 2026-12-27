@@ -1,59 +1,38 @@
 name: Cachix Push
 
-# 1 つの system について、キャッシュ未登録のパッケージをビルドして cachix へ push する再利用ワークフロー。
-# macOS ランナーを確保できなくても linux の成否と待ち時間に影響しないよう、
-# cachix-push-linux.yml と cachix-push-macos.yml から個別に呼び出す。
 on:
-  workflow_call:
+  push:
+    branches:
+      - main
+    paths:
+      - "flake.lock"
+      - "**.nix"
+  workflow_dispatch:
     inputs:
       os:
-        description: system に対応するネイティブランナー
+        description: 実行する OS
         required: true
-        type: string
-    secrets:
-      CACHIX_AUTH_TOKEN:
-        required: true
-      NIX_ACCESS_TOKEN:
-        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - linux
+          - macos
 
 jobs:
-  plan:
-    runs-on: ${{ inputs.os }}
-    outputs:
-      matrix: ${{ steps.compute.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@v7.0.1
-
-      - name: Setup Nix
-        uses: $/.github/actions/setup-nix-quick
-        with:
-          nix-access-token: ${{ secrets.NIX_ACCESS_TOKEN }}
-
-      # この system でキャッシュ未登録のパッケージだけを matrix(include) に出力
-      # （system はネイティブランナーの app に固定されるため os のみ渡す）
-      - name: Compute matrix (skip cached)
-        id: compute
-        run: |
-          include="$(nix run ".#ci-matrix" -- "${{ inputs.os }}")"
-          echo "matrix={\"include\":${include}}" >> "$GITHUB_OUTPUT"
-
-  build-and-push:
-    needs: plan
-    # 全てキャッシュ済なら include が空配列になり matrix がエラーになるためガードする
-    if: ${{ fromJSON(needs.plan.outputs.matrix).include[0] != null }}
+  cachix-push:
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v7.0.1
-
-      - name: Setup Nix
-        uses: $/.github/actions/setup-nix-quick-cachix
-        with:
-          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          nix-access-token: ${{ secrets.NIX_ACCESS_TOKEN }}
-
-      - name: Build ${{ matrix.package }}
-        run: |
-          nix build ".#packages.${{ matrix.system }}.${{ matrix.package }}"
+      matrix:
+        # push では inputs.os が空になるため、all と同じく両方の OS で実行する
+        os: ${{ fromJSON(contains(fromJSON('["linux", "macos"]'), inputs.os) && format('["{0}"]', inputs.os) || '["linux", "macos"]') }}
+    # macOS ランナーの空き待ちで次の push の linux ビルドまで待たせないよう、OS ごとに直列化する
+    concurrency:
+      group: cachix-push-${{ matrix.os }}-${{ github.ref }}
+      cancel-in-progress: false
+    uses: ./.github/workflows/cachix-push-reusable.yml
+    with:
+      os: ${{ matrix.os == 'linux' && 'ubuntu-latest' || 'macos-26' }}
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      NIX_ACCESS_TOKEN: ${{ secrets.NIX_ACCESS_TOKEN }}

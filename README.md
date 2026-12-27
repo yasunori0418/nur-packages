@@ -1,8 +1,7 @@
 # nur-packages
 
 [![Test](https://github.com/yasunori0418/nur-packages/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/yasunori0418/nur-packages/actions/workflows/test.yml)
-[![Cachix Push (Linux)](https://github.com/yasunori0418/nur-packages/actions/workflows/cachix-push-linux.yml/badge.svg?branch=main)](https://github.com/yasunori0418/nur-packages/actions/workflows/cachix-push-linux.yml)
-[![Cachix Push (macOS)](https://github.com/yasunori0418/nur-packages/actions/workflows/cachix-push-macos.yml/badge.svg?branch=main)](https://github.com/yasunori0418/nur-packages/actions/workflows/cachix-push-macos.yml)
+[![Cachix Push](https://github.com/yasunori0418/nur-packages/actions/workflows/cachix-push.yml/badge.svg?branch=main)](https://github.com/yasunori0418/nur-packages/actions/workflows/cachix-push.yml)
 [![Cachix Cache](https://img.shields.io/badge/cachix-yasunori0418-blue.svg)](https://yasunori0418.cachix.org)
 
 [NUR](https://github.com/nix-community/NUR) のテンプレートを元にした、個人用の Nix パッケージリポジトリです。flake から利用します。
