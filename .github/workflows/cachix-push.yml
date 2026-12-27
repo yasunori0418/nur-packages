@@ -30,9 +30,38 @@ jobs:
     concurrency:
       group: cachix-push-${{ matrix.os }}-${{ github.ref }}
       cancel-in-progress: false
-    uses: ./.github/workflows/cachix-push-reusable.yml
-    with:
-      os: ${{ matrix.os == 'linux' && 'ubuntu-latest' || 'macos-26' }}
-    secrets:
-      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
-      NIX_ACCESS_TOKEN: ${{ secrets.NIX_ACCESS_TOKEN }}
+    runs-on: ${{ matrix.os == 'linux' && 'ubuntu-latest' || 'macos-26' }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Nix
+        uses: $/.github/actions/setup-nix-quick
+        with:
+          nix-access-token: ${{ secrets.NIX_ACCESS_TOKEN }}
+
+      # この system でキャッシュ未登録のパッケージだけを JSON 配列で出力
+      - name: Find uncached packages
+        id: uncached
+        run: |
+          packages="$(nix run ".#ci-matrix" -- "${{ matrix.os }}")"
+          echo "packages=${packages}" >> "$GITHUB_OUTPUT"
+
+      # ci-matrix 自体のビルド結果を push しないよう、抽出のあとで設定する
+      - name: Setup Cachix
+        if: ${{ steps.uncached.outputs.packages != '[]' }}
+        uses: cachix/cachix-action@v18.0.0
+        with:
+          name: yasunori0418
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      # ランナーの確保を OS ごとに 1 回で済ませるため、全パッケージを 1 つのジョブでビルドする。
+      # --keep-going により、一部が失敗しても残りのビルドと push は続ける
+      - name: Build uncached packages
+        if: ${{ steps.uncached.outputs.packages != '[]' }}
+        # パイプの途中の失敗を拾うため、pipefail が有効になる bash を明示する
+        shell: bash
+        env:
+          PACKAGES: ${{ steps.uncached.outputs.packages }}
+        run: |
+          jq -r '.[] | ".#packages.\(.system).\(.package)"' <<< "$PACKAGES" |
+            xargs nix build --no-link --keep-going --print-build-logs
