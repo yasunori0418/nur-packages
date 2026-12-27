@@ -1,0 +1,23 @@
+name: Cachix Push (macOS)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "flake.lock"
+      - "**.nix"
+  workflow_dispatch:
+
+concurrency:
+  group: cachix-push-macos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cachix-push:
+    uses: ./.github/workflows/cachix-push.yml
+    with:
+      os: macos-26
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      NIX_ACCESS_TOKEN: ${{ secrets.NIX_ACCESS_TOKEN }}

@@ -12,8 +12,7 @@ rec {
   /**
     パッケージ集合から、cachix へ push する対象のパッケージだけを残す関数。
 
-    ci.nix の isCacheable と同じく `preferLocalBuild = true` のパッケージを
-    除外する。配布バイナリを展開するだけのパッケージなど、キャッシュするより
+    `preferLocalBuild = true` のパッケージを除外する。配布バイナリを展開するだけのパッケージなど、キャッシュするより
     手元で fetch したほうが速いものに付ける。
 
     # Example

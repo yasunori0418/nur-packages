@@ -1,84 +1,55 @@
 name: Cachix Push
 
+# 1 つの system について、キャッシュ未登録のパッケージをビルドして cachix へ push する再利用ワークフロー。
+# macOS ランナーを確保できなくても linux の成否と待ち時間に影響しないよう、
+# cachix-push-linux.yml と cachix-push-macos.yml から個別に呼び出す。
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "flake.lock"
-      - "**.nix"
-  workflow_dispatch:
-
-concurrency:
-  group: cachix-push-${{ github.ref }}
-  cancel-in-progress: false
+  workflow_call:
+    inputs:
+      os:
+        description: system に対応するネイティブランナー
+        required: true
+        type: string
+    secrets:
+      CACHIX_AUTH_TOKEN:
+        required: true
+      NIX_ACCESS_TOKEN:
+        required: true
 
 jobs:
   plan:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            system: x86_64-linux
-          - os: macos-26
-            system: aarch64-darwin
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ inputs.os }}
+    outputs:
+      matrix: ${{ steps.compute.outputs.matrix }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
 
       - name: Setup Nix
-        uses: ./.github/actions/setup-nix-quick
+        uses: $/.github/actions/setup-nix-quick
         with:
           nix-access-token: ${{ secrets.NIX_ACCESS_TOKEN }}
 
-      # この system でキャッシュ未登録のパッケージだけを matrix フラグメントに出力
+      # この system でキャッシュ未登録のパッケージだけを matrix(include) に出力
       # （system はネイティブランナーの app に固定されるため os のみ渡す）
-      - name: Compute matrix fragment (skip cached)
-        run: nix run ".#ci-matrix" -- "${{ matrix.os }}" > "frag-${{ matrix.system }}.json"
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ci-matrix-frag-${{ matrix.system }}
-          path: frag-${{ matrix.system }}.json
-          retention-days: 1
-
-  collect:
-    needs: plan
-    # macOS ランナーを確保できず plan の一部が落ちても、成功した system の分だけで続行する
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.merge.outputs.matrix }}
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: ci-matrix-frag-*
-          merge-multiple: true
-          path: frags
-
-      # 各 system のフラグメント配列を 1 つの matrix(include) に集約
-      - name: Merge fragments
-        id: merge
-        # フラグメントが 1 つも無ければ、代入の時点で jq の失敗を拾ってジョブを落とす
+      - name: Compute matrix (skip cached)
+        id: compute
         run: |
-          include="$(jq -c -s 'add' frags/*.json)"
+          include="$(nix run ".#ci-matrix" -- "${{ inputs.os }}")"
           echo "matrix={\"include\":${include}}" >> "$GITHUB_OUTPUT"
 
   build-and-push:
-    needs: collect
-    # 暗黙の success() は上流の plan の失敗でも skip するため、!cancelled() で外して collect の成否だけを見る。
+    needs: plan
     # 全てキャッシュ済なら include が空配列になり matrix がエラーになるためガードする
-    if: ${{ !cancelled() && needs.collect.result == 'success' && fromJSON(needs.collect.outputs.matrix).include[0] != null }}
+    if: ${{ fromJSON(needs.plan.outputs.matrix).include[0] != null }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.collect.outputs.matrix) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
 
       - name: Setup Nix
-        uses: ./.github/actions/setup-nix-quick-cachix
+        uses: $/.github/actions/setup-nix-quick-cachix
         with:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
           nix-access-token: ${{ secrets.NIX_ACCESS_TOKEN }}
