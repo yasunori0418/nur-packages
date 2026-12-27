@@ -118,11 +118,11 @@
       "name": null,
       "owner": "secretlint",
       "repo": "secretlint",
-      "rev": "v15.2.0",
-      "sha256": "sha256-COuQ2Xuu2l+KwCO4mnX4lpmy6bAYz9MXMjs/zoKBDKU=",
+      "rev": "v15.4.0",
+      "sha256": "sha256-xU8g2xFQ2XX5ariT/3dMHlIcYGhPfnQRC9EsWWJW06U=",
       "sparseCheckout": [],
       "type": "github"
     },
-    "version": "v15.2.0"
+    "version": "v15.4.0"
   }
 }
