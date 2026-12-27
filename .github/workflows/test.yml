@@ -11,14 +11,8 @@ on:
 
 jobs:
   test:
-    strategy:
-      matrix:
-        include:
-          - os: ubuntu-latest
-            system: x86_64-linux
-          - os: macos-26
-            system: aarch64-darwin
-    runs-on: ${{ matrix.os }}
+    # lib の純粋関数のテストだけで OS に依存しないため、linux のみで実行する
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -28,4 +22,4 @@ jobs:
           nix-access-token: ${{ secrets.NIX_ACCESS_TOKEN }}
 
       - name: Run nix-unit
-        run: nix build .#checks.${{ matrix.system }}.default
+        run: nix build .#checks.x86_64-linux.default
