@@ -27,8 +27,6 @@ jobs:
 
       - name: Setup Nix
         uses: $/.github/actions/setup-nix-quick
-        with:
-          nix-access-token: ${{ secrets.NIX_ACCESS_TOKEN }}
 
       - name: Update hashes
         run: bash scripts/update-kotlin-lsp-hashes.sh

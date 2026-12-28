@@ -38,8 +38,6 @@ jobs:
 
       - name: Setup Nix
         uses: $/.github/actions/setup-nix-quick
-        with:
-          nix-access-token: ${{ secrets.NIX_ACCESS_TOKEN }}
 
       # この system でキャッシュ未登録のパッケージだけを JSON 配列で出力
       - name: Find uncached packages
