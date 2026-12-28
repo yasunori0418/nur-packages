@@ -10,6 +10,7 @@
 - `lib/` - カスタムNixライブラリ関数（テストファイル付き）。`legacyPackages.<system>.lib` から参照する
 - `modules/`・`overlays/` - 雛形のみで中身は空
 - `scripts/` - CIから呼ぶスクリプト
+- `.tack/` - flake の依存の定義（`pins.toml`）と固定したリビジョン（`pins.lock.json`）
 - `_sources/` - nvfetcherによる自動生成ソース情報。手で編集せず、`nvfetcher.toml` を変更して再生成する
 
 ## 主要コマンド
@@ -18,6 +19,17 @@
 - `nix build .#<package-name>` - パッケージビルド
 - `nix fmt` - コードフォーマットとリント
 - `nix run .#update-packages` - 上流ソースと、変更があったパッケージの hash を更新
+
+## 依存の管理（tack）
+
+flake の依存は [tack](https://github.com/manic-systems/tack) で固定する。`flake.nix` の `inputs` は、利用側の `follows` と nix-unit の `--override-input` を受けるための空の宣言で、`flake.lock` に依存のリビジョンは入らない。`tack` は `nix develop` で使える。
+
+- 追加: `.tack/pins.toml` と `flake.nix` の `<name>.follows = "empty"` の両方に書き、`tack update <name>` を実行する。開発専用で利用側から差し替えない依存（`tack` など）は、空の宣言を省く
+- 更新: `tack update <name>`。全体は `tack update --exclude tack` で、毎週月曜に `update-tack-pins.yml` が実行して PR を作る
+- tack 本体の更新: `tack update tack` のあと、開発シェルに入り直して `tack init --resolver` を実行し、`.tack/default.nix` を CLI と同じ版に揃える。`.tack/default.nix` は生成物なので手で編集しない
+- 上流の開発依存は `[omit_inputs]` で除外する。上流が `imports` で評価するものは除外すると壊れる
+- nix-unit の check が `Could not resolve host` で失敗したら、足りない input を `flake.nix` の `nix-unit.inputs` に渡す
+- 利用側から 2 段以上深い `follows`（`nur-packages.inputs.vim-overlay.inputs.nixpkgs` など）は指定できない
 
 ## パッケージの追加
 

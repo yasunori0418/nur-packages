@@ -69,7 +69,7 @@ home-manager では `environment.systemPackages` を `home.packages` に読み�
 }
 ```
 
-input の `nixpkgs` を `follows` で差し替えると、ストアパスが変わってキャッシュを利用できなくなることがあります。
+input の `nixpkgs` を `follows` で差し替えると、ストアパスが変わってキャッシュを利用できなくなることがあります。`follows` で差し替えられるのは直下の input だけで、`inputs.nur-packages.inputs.vim-overlay.inputs.nixpkgs` のような 2 段以上深い指定はできません。
 
 ## 開発
 
@@ -81,6 +81,9 @@ input の `nixpkgs` を `follows` で差し替えると、ストアパスが変�
 | `nix flake check`            | nix-unit・bats・treefmt のチェックを実行する                 |
 | `nix fmt`                    | フォーマットとリントを実行する                               |
 | `nix run .#update-packages`  | 上流ソースと各パッケージの hash を更新する（コミットは手動） |
+| `tack update --exclude tack` | flake の依存を更新する（開発シェル内で実行）                 |
+
+flake の依存は `flake.lock` ではなく [tack](https://github.com/manic-systems/tack) で固定しています。定義は `.tack/pins.toml`、リビジョンは `.tack/pins.lock.json` にあります。
 
 ## ライセンス
 
