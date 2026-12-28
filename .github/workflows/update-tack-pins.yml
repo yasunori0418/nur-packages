@@ -42,6 +42,7 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
+            { echo '```'; cat "$RUNNER_TEMP/update.log"; echo '```'; } > "$RUNNER_TEMP/body.md"
           fi
 
       - name: Create GitHub App token
@@ -56,27 +57,12 @@ jobs:
 
       - name: Create or update pull request
         if: ${{ steps.update.outputs.changed == 'true' }}
-        shell: bash
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
-          BRANCH: update/tack-pins
-          TITLE: "chore(deps): tack の pin を更新"
-        run: |
-          user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"
-          git config user.name "${APP_SLUG}[bot]"
-          git config user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
-          gh auth setup-git
-
-          git switch --create "$BRANCH"
-          git add .tack
-          git commit --message "$TITLE"
-          git push --force origin "$BRANCH"
-
-          { echo '```'; cat "$RUNNER_TEMP/update.log"; echo '```'; } > "$RUNNER_TEMP/body.md"
-          number="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
-          if [ -n "$number" ]; then
-            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/pulls/${number}" --field body=@"$RUNNER_TEMP/body.md" --silent
-          else
-            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
-          fi
+        uses: peter-evans/create-pull-request@v8.1.4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          sign-commits: true
+          add-paths: .tack
+          branch: update/tack-pins
+          commit-message: "chore(deps): tack の pin を更新"
+          title: "chore(deps): tack の pin を更新"
+          body-path: ${{ runner.temp }}/body.md
