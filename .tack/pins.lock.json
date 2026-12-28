@@ -6,6 +6,7 @@
     "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable",
     "rust-overlay": "github:oxalica/rust-overlay",
     "sara": "github:cledouarec/sara",
+    "tack": "github:manic-systems/tack",
     "treefmt-nix": "github:numtide/treefmt-nix",
     "vim-overlay": "github:kawarimidoll/vim-overlay",
     "worktrunk": "github:max-sixty/worktrunk",
@@ -63,6 +64,15 @@
     "rev": "92a74a60dbe1c80a96cb031a7be33e3a02c16c6a",
     "narHash": "sha256-O6lipnEPIvrYdneT6OMOf2ZytacuOj/KuxmhY/U+xMM=",
     "lastModified": 1798074453,
+    "public": true
+  },
+  "tack": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "tack",
+    "rev": "1e4e4decf0a7ce63eaa5987d8d742f1f25155f05",
+    "narHash": "sha256-+gQDWkl4fR7eLwWRKIixNNaC0oUysghLT9Qp5DIqyHk=",
+    "lastModified": 1798094908,
     "public": true
   },
   "treefmt-nix": {
