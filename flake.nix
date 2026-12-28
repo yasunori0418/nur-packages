@@ -1,35 +1,21 @@
 {
   description = "My personal NUR repository";
+  # 実体は .tack/pins.toml。利用側の follows と nix-unit の --override-input を受けるための空の宣言。
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    flake-parts = {
-      url = "github:hercules-ci/flake-parts";
-      inputs.nixpkgs-lib.follows = "nixpkgs";
+    empty = {
+      url = "file:///dev/null";
+      flake = false;
     };
-    nix-unit = {
-      url = "github:nix-community/nix-unit";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    treefmt-nix = {
-      url = "github:numtide/treefmt-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    vim-overlay.url = "github:kawarimidoll/vim-overlay";
-    deno-overlay = {
-      url = "github:haruki7049/deno-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    xremap-flake.url = "github:xremap/nix-flake";
-    rust-overlay.url = "github:oxalica/rust-overlay";
-    sara = {
-      url = "github:cledouarec/sara";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    worktrunk = {
-      url = "github:max-sixty/worktrunk";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.rust-overlay.follows = "rust-overlay";
-    };
+    deno-overlay.follows = "empty";
+    flake-parts.follows = "empty";
+    nix-unit.follows = "empty";
+    nixpkgs.follows = "empty";
+    rust-overlay.follows = "empty";
+    sara.follows = "empty";
+    treefmt-nix.follows = "empty";
+    vim-overlay.follows = "empty";
+    worktrunk.follows = "empty";
+    xremap-flake.follows = "empty";
   };
 
   nixConfig = {
@@ -47,8 +33,27 @@
   };
 
   outputs =
-    inputs@{ flake-parts, ... }:
-    flake-parts.lib.mkFlake { inherit inputs; } {
+    { self, ... }@args:
+    let
+      pins =
+        removeAttrs
+          ((import ./.tack) {
+            overrides = args.tackOverrides or { };
+            flakeInputs = args;
+          })
+          [
+            "_meta"
+            "_patched"
+            "__functor"
+          ];
+      inputs = pins // {
+        # flake-parts の inputs' は self.inputs を参照する。
+        self = self // {
+          inputs = pins;
+        };
+      };
+    in
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
         inputs.treefmt-nix.flakeModule
         inputs.nix-unit.modules.flake.default
@@ -94,6 +99,11 @@
                 treefmt-nix
                 nix-unit
                 ;
+              "flake-parts/nixpkgs-lib" = inputs.nixpkgs;
+              "nix-unit/nixpkgs" = inputs.nixpkgs;
+              "nix-unit/treefmt-nix" = inputs.treefmt-nix;
+              "nix-unit/nix-github-actions" = inputs.nixpkgs; # 取得を防ぐための仮の値。評価されない。
+              "treefmt-nix/nixpkgs" = inputs.nixpkgs;
             };
             tests.lib = import ./lib/default_test.nix { inherit pkgs; };
           };
