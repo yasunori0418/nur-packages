@@ -52,18 +52,18 @@
     "type": "github",
     "owner": "oxalica",
     "repo": "rust-overlay",
-    "rev": "571aca634c15edf0765a67167a4aa999f04324fe",
-    "narHash": "sha256-o/hgIfdzx63lANwiyxBLifR23vVS6jK6mreNfvka6Fo=",
-    "lastModified": 1798360360,
+    "rev": "59def1d7dacad833286281f8bfa4c8da6a549088",
+    "narHash": "sha256-ZrSXWbTothl+/j00NPIgtsMDZQpQ/SBO/QmHQ6HZhFI=",
+    "lastModified": 1798450514,
     "public": true
   },
   "sara": {
     "type": "github",
     "owner": "cledouarec",
     "repo": "sara",
-    "rev": "92a74a60dbe1c80a96cb031a7be33e3a02c16c6a",
-    "narHash": "sha256-O6lipnEPIvrYdneT6OMOf2ZytacuOj/KuxmhY/U+xMM=",
-    "lastModified": 1798074453,
+    "rev": "a28699fb220d56f6cb19b643ba1bd3202dfc7803",
+    "narHash": "sha256-XQM+HI7++7HX8IBP7fjaS0vfJmsgADES65IiZiMvZgc=",
+    "lastModified": 1798466807,
     "public": true
   },
   "tack": {
@@ -97,9 +97,9 @@
     "type": "github",
     "owner": "max-sixty",
     "repo": "worktrunk",
-    "rev": "3c5fb2b7baca9d3025e3a166d8e650ea934d8f50",
-    "narHash": "sha256-vR1rFvraKKwOxUt3BuDwgW57OeXKbUhN5HCJ6Ey+zTc=",
-    "lastModified": 1798377653,
+    "rev": "68e0e4afbd900409f5d3c6b6a2ae1fefd8759355",
+    "narHash": "sha256-B6M6esxIx5dtrizcnKLPStctfQnqsiVyALaP6K7ccc8=",
+    "lastModified": 1798461258,
     "public": true
   },
   "xremap-flake": {
