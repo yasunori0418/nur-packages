@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "flake.lock"
+      - ".tack/pins.lock.json"
+      - ".tack/pins.toml"
       - "**.nix"
   workflow_dispatch:
     inputs:
