@@ -22,8 +22,6 @@ jobs:
 
       - name: Setup Nix
         uses: $/.github/actions/setup-nix-quick
-        with:
-          nix-access-token: ${{ secrets.NIX_ACCESS_TOKEN }}
 
       - name: Run nix-unit
         run: nix build .#checks.x86_64-linux.nix-unit
