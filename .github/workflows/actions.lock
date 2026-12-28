@@ -13,12 +13,22 @@ workflows:
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
         - 'nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9'
+    '.github/workflows/update-tack-pins.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/create-github-app-token@v3.5.0'
+        - 'nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9'
+        - 'peter-evans/create-pull-request@v8.1.4'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
+    'actions/create-github-app-token@v3.5.0':
+        ref: 'v3.5.0'
+        commit: 'sha1-acaece7d8da19e4b5d04e168913c70a76932682e'
+        owner_id: 44036562
+        repo_id: 642580244
     'cachix/cachix-action@v18.0.0':
         ref: 'v18.0.0'
         commit: 'sha1-982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d'
@@ -29,3 +39,8 @@ dependencies:
         commit: 'sha1-e0ea8f6061c766e5c1d927cea8be769a1c5108a9'
         owner_id: 60610456
         repo_id: 296639338
+    'peter-evans/create-pull-request@v8.1.4':
+        ref: 'v8.1.4'
+        commit: 'sha1-197560e40247a4a511e4a792e6dbcfbcabd37b03'
+        owner_id: 18365890
+        repo_id: 197176365

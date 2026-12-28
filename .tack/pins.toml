@@ -1,0 +1,48 @@
+[tack]
+recomposable = true
+
+[all_follow]
+treefmt-nix = "treefmt-nix"
+
+[omit_inputs]
+names = ["flake-compat", "git-hooks", "nix-github-actions"]
+
+[inputs.deno-overlay]
+url = "github:haruki7049/deno-overlay"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.flake-parts]
+url = "github:hercules-ci/flake-parts"
+follows = { nixpkgs-lib = "nixpkgs" }
+
+[inputs.nix-unit]
+url = "github:nix-community/nix-unit"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/nixpkgs-unstable"
+
+[inputs.rust-overlay]
+url = "github:oxalica/rust-overlay"
+
+[inputs.sara]
+url = "github:cledouarec/sara"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.tack]
+url = "github:manic-systems/tack"
+omit_inputs = ["fenix"]
+
+[inputs.treefmt-nix]
+url = "github:numtide/treefmt-nix"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.vim-overlay]
+url = "github:kawarimidoll/vim-overlay"
+
+[inputs.worktrunk]
+url = "github:max-sixty/worktrunk"
+follows = { nixpkgs = "nixpkgs", rust-overlay = "rust-overlay" }
+
+[inputs.xremap-flake]
+url = "github:xremap/nix-flake"

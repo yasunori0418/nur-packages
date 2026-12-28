@@ -1,0 +1,68 @@
+name: Update tack pins
+
+# tack 本体は、更新後に新しい CLI で resolver (.tack/default.nix) を作り直す必要があるため、手動で更新する。
+on:
+  schedule:
+    # 毎週月曜 04:17 JST
+    - cron: "17 19 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: update-tack-pins
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          # push には GitHub App のトークンを使う
+          persist-credentials: false
+
+      - name: Setup Nix
+        uses: $/.github/actions/setup-nix-quick
+        with:
+          nix-access-token: ${{ secrets.NIX_ACCESS_TOKEN }}
+
+      - name: Update pins
+        id: update
+        # tack update の失敗を tee で隠さないよう、pipefail が有効になる bash を明示する
+        shell: bash
+        env:
+          # GitHub API のレート制限を避ける
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          nix develop --accept-flake-config --command tack update --exclude tack | tee "$RUNNER_TEMP/update.log"
+          if git diff --quiet -- .tack; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            { echo '```'; cat "$RUNNER_TEMP/update.log"; echo '```'; } > "$RUNNER_TEMP/body.md"
+          fi
+
+      - name: Create GitHub App token
+        id: app-token
+        if: ${{ steps.update.outputs.changed == 'true' }}
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ vars.TACK_UPDATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TACK_UPDATE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Create or update pull request
+        if: ${{ steps.update.outputs.changed == 'true' }}
+        uses: peter-evans/create-pull-request@v8.1.4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          sign-commits: true
+          add-paths: .tack
+          branch: update/tack-pins
+          commit-message: "chore(deps): tack の pin を更新"
+          title: "chore(deps): tack の pin を更新"
+          body-path: ${{ runner.temp }}/body.md
