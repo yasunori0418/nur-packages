@@ -1,6 +1,5 @@
 name: Update tack pins
 
-# tack 本体は、更新後に新しい CLI で resolver (.tack/default.nix) を作り直す必要があるため、手動で更新する。
 on:
   schedule:
     # 毎週月曜 04:17 JST
@@ -35,7 +34,9 @@ jobs:
           # GitHub API のレート制限を避ける
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          nix develop --accept-flake-config --command tack update --exclude tack | tee "$RUNNER_TEMP/update.log"
+          nix develop --accept-flake-config --command tack update | tee "$RUNNER_TEMP/update.log"
+          # nixpkgs の更新で tack の版が上がることがあるため、更新後の CLI で resolver (.tack/default.nix) を作り直す
+          nix develop --accept-flake-config --command tack init --resolver
           if git diff --quiet -- .tack; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
