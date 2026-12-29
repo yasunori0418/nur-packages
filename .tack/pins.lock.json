@@ -177,9 +177,9 @@
     "type": "github",
     "owner": "max-sixty",
     "repo": "worktrunk",
-    "rev": "7bab1137909cf477d113acfe03d33e065b9f5ad7",
-    "narHash": "sha256-TaRKWFMAaFp1p8DbsGGv2tA2Fp5D7rXawuJs5mrOIWs=",
-    "lastModified": 1798528848,
+    "rev": "a7badc3a8fdad66bbfea862aebd68ce38cfd7cb2",
+    "narHash": "sha256-EZrDLfrbl+k9qL5td2Z5v3CEiBkU49YKoNzf65j3U8A=",
+    "lastModified": 1798553513,
     "public": true
   },
   "xremap-flake": {
