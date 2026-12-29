@@ -1,4 +1,4 @@
-# nvfetcher → nix-update → nix fmt を一括で回すローカル更新用の app。
+# tack → nix-update → nix fmt を一括で回すローカル更新用の app。
 {
   perSystem =
     { pkgs, ... }:
@@ -6,11 +6,12 @@
       update-packages = pkgs.writeShellApplication {
         name = "update-packages";
         runtimeInputs = with pkgs; [
-          nvfetcher
+          tack
           nix-update
           git
           nix
           jq
+          yq-go
         ];
         text = builtins.readFile ./update-packages.sh;
       };
@@ -19,7 +20,7 @@
       apps.update-packages = {
         type = "app";
         program = "${update-packages}/bin/update-packages";
-        meta.description = "Run nvfetcher then nix-update --version=skip for all packages with vendor/npm/pnpm hashes";
+        meta.description = "Run tack update then nix-update --version=skip for all packages with vendor/npm/pnpm hashes";
       };
     };
 }

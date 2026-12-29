@@ -15,6 +15,7 @@
               bats
               git
               jq
+              yq-go
             ];
           }
           ''

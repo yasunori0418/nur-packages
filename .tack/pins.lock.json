@@ -2,10 +2,16 @@
   "$declared": {
     "deno-overlay": "github:haruki7049/deno-overlay",
     "flake-parts": "github:hercules-ci/flake-parts",
+    "k1Low-deck": "github:k1LoW/deck",
+    "laminate": "github:Songmu/laminate",
     "nix-unit": "github:nix-community/nix-unit",
     "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable",
+    "pict": "github:microsoft/pict",
+    "roots": "github:k1LoW/roots",
     "rust-overlay": "github:oxalica/rust-overlay",
+    "safe-chain": "github:AikidoSec/safe-chain",
     "sara": "github:cledouarec/sara",
+    "secretlint": "github:secretlint/secretlint",
     "treefmt-nix": "github:numtide/treefmt-nix",
     "vim-overlay": "github:kawarimidoll/vim-overlay",
     "worktrunk": "github:max-sixty/worktrunk",
@@ -29,6 +35,32 @@
     "lastModified": 1796169493,
     "public": true
   },
+  "k1Low-deck": {
+    "type": "github",
+    "owner": "k1LoW",
+    "repo": "deck",
+    "rev": "44183fc52c6bb10601bdac241588af97b81041b6",
+    "narHash": "sha256-+Can20NWswq+GvK4WDM57j8apJVwM3pZ1msNZHjSb4k=",
+    "lastModified": 1797012196,
+    "archive": {
+      "hash": "sha256-W5ZeYCMss1swLeYRBdUoMDxD9dObQyz7KVrpTSLAM2w=",
+      "outHash": "sha256-nwDnWGL8mhR5zUlhoanNthZdSaej0gFzZH85/wJHVnU="
+    },
+    "public": true
+  },
+  "laminate": {
+    "type": "github",
+    "owner": "Songmu",
+    "repo": "laminate",
+    "rev": "1580b51f607bca5ded2a0d1d9e9ae1e156fb5eb9",
+    "narHash": "sha256-KoSE73ka7odmA29fpYC7iKCE3glMYWL0Q7AZOX5vAYU=",
+    "lastModified": 1757042901,
+    "archive": {
+      "hash": "sha256-odQmnx4KhuH/tLvoH9B/0Qp6yNXCjzA3eRe3EobbiDo=",
+      "outHash": "sha256-sj8n9pT7etc+njKXyML8nWj8Y/i7tNR5DhDNBSz45Xg="
+    },
+    "public": true
+  },
   "nix-unit": {
     "type": "github",
     "owner": "nix-community",
@@ -47,6 +79,34 @@
     "lastModified": 1798263493,
     "public": true
   },
+  "pict": {
+    "type": "github",
+    "owner": "microsoft",
+    "repo": "pict",
+    "rev": "77dfe5117b8191330f842a21ce8512ed53dde948",
+    "narHash": "sha256-zYD/Cm6jKdZZtAvpnGADwxf8GCNcNZApGXow7HHoPJo=",
+    "lastModified": 1797543677,
+    "archive": {
+      "hash": "sha256-EXotCEiYMD3yT0Qsz0Mp+TFg8B/nZq0bLAk9UMl/bzw=",
+      "outHash": "sha256-DnKtdYUfIV0viZa5126ogcW5v5q+Eu8II9vnqmHBdWA="
+    },
+    "public": true
+  },
+  "roots": {
+    "type": "github",
+    "owner": "k1LoW",
+    "repo": "roots",
+    "rev": "275484512a60ec02216e6b039450e2abe776e360",
+    "narHash": "sha256-neK1K3Emam70LJR/oVi1Gn0dNM+OC6X5TyAufQJE7BQ=",
+    "lastModified": 1790660647,
+    "archive": {
+      "hash": "sha256-hKEEub1E7wuQqd8iw4tmnWCnKu93aUk3B4fitoK3fZ0=",
+      "outHash": "sha256-12dO/IPvHenV4i01fRERv55j8qupq5KOOyplg0cw4TE="
+    },
+    "public": true,
+    "tag": "v0.4.2",
+    "version": "0.4.2"
+  },
   "rust-overlay": {
     "type": "github",
     "owner": "oxalica",
@@ -56,6 +116,21 @@
     "lastModified": 1798535976,
     "public": true
   },
+  "safe-chain": {
+    "type": "github",
+    "owner": "AikidoSec",
+    "repo": "safe-chain",
+    "rev": "360ab32c4fa9c47c218377f8fb38b000d3633256",
+    "narHash": "sha256-ISSFDIQt55PG2hDxA2QvOxiaUTzoHFBbA0CDAZz0tCA=",
+    "lastModified": 1797851487,
+    "archive": {
+      "hash": "sha256-oL+C74Jc4kTxocErl+gwfflzHUjA8smI2hR8cw2IEcA=",
+      "outHash": "sha256-yxArww/EtdQZYyXsnnzYXP43OjRc4pO1yqmiLpbtveQ="
+    },
+    "public": true,
+    "tag": "1.5.32",
+    "version": "1.5.32"
+  },
   "sara": {
     "type": "github",
     "owner": "cledouarec",
@@ -64,6 +139,21 @@
     "narHash": "sha256-Z5ucnqeRafS1TI14TsHdlOacjNfoCJb9grycTwH+BVM=",
     "lastModified": 1798482140,
     "public": true
+  },
+  "secretlint": {
+    "type": "github",
+    "owner": "secretlint",
+    "repo": "secretlint",
+    "rev": "f4c15774e057b0043b7f0997166f530580c5f81d",
+    "narHash": "sha256-+6+4jUOP3QmFaifnvkrTUZmBbj1E1vT+HHWzn+mlSMw=",
+    "lastModified": 1798461965,
+    "archive": {
+      "hash": "sha256-E8XvIvGDra6x0z5QtTMMCuPSrZRVh3IlMj56lDn4Kvo=",
+      "outHash": "sha256-gm6EXxmkAXwRNNC2X+QsIcoyTrPPP49V97KxtHlcQLM="
+    },
+    "public": true,
+    "tag": "v15.5.0",
+    "version": "15.5.0"
   },
   "treefmt-nix": {
     "type": "github",

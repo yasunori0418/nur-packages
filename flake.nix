@@ -21,16 +21,18 @@
     let
       # 依存は flake の inputs ではなく .tack/pins.toml で管理する。
       # tackOverrides は、tack を使う利用側からの follows を受け取る。
-      pins =
-        removeAttrs
-          ((import ./.tack) {
-            overrides = args.tackOverrides or { };
-          })
-          [
-            "_meta"
-            "_patched"
-            "__functor"
-          ];
+      resolved = (import ./.tack) {
+        overrides = args.tackOverrides or { };
+      };
+      sources = import ./sources.nix resolved;
+      pins = removeAttrs resolved (
+        [
+          "_meta"
+          "_patched"
+          "__functor"
+        ]
+        ++ builtins.attrNames sources
+      );
       inputs = pins // {
         # flake-parts の inputs' は self.inputs を参照する。
         self = self // {
@@ -57,14 +59,13 @@
           ...
         }:
         {
-          legacyPackages = import ./default.nix { inherit pkgs inputs; };
+          legacyPackages = import ./default.nix { inherit pkgs inputs sources; };
           packages = lib.filterAttrs (_: lib.isDerivation) config.legacyPackages;
 
           devShells.default = pkgs.mkShell {
             # `bats --recursive apps` を手元で実行できるようにする。
             inputsFrom = [ config.checks.bats ];
             packages = with pkgs; [
-              nvfetcher
               nix-update
               cachix
               config.nix-unit.package

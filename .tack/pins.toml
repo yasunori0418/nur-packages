@@ -42,3 +42,37 @@ follows = { nixpkgs = "nixpkgs", rust-overlay = "rust-overlay" }
 
 [inputs.xremap-flake]
 url = "github:xremap/nix-flake"
+
+# pkgs/ のパッケージのソース。
+# vendorHash などの再計算が要るため、`nix run .#update-packages` で更新する。
+# frozen により、名前を指定しない `tack update` では動かない。
+[groups.sources]
+type = "fetch"
+fetch_mode = "build"
+
+[inputs.sources.k1Low-deck]
+url = "github:k1LoW/deck"
+frozen = true
+
+[inputs.sources.laminate]
+url = "github:Songmu/laminate"
+frozen = true
+
+[inputs.sources.pict]
+url = "github:microsoft/pict"
+frozen = true
+
+[inputs.sources.roots]
+url = "github:k1LoW/roots"
+tag = "v{version}"
+frozen = true
+
+[inputs.sources.safe-chain]
+url = "github:AikidoSec/safe-chain"
+tag = "{version}"
+frozen = true
+
+[inputs.sources.secretlint]
+url = "github:secretlint/secretlint"
+tag = "v{version}"
+frozen = true

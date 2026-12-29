@@ -9,9 +9,9 @@
 {
   pkgs ? import <nixpkgs> { },
   inputs,
+  sources,
 }:
 let
-  sources = pkgs.callPackage ./_sources/generated.nix { };
   inherit (pkgs.stdenv.hostPlatform) system;
   inheritSources = { inherit sources; };
 in
