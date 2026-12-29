@@ -22,13 +22,14 @@
 
 ## 依存の管理（tack）
 
-flake の依存は [tack](https://github.com/manic-systems/tack) で固定する。`flake.nix` の `inputs` は、利用側の `follows` と nix-unit の `--override-input` を受けるための空の宣言で、`flake.lock` に依存のリビジョンは入らない。`tack` は `nix develop` で使える。
+flake の依存は [tack](https://github.com/manic-systems/tack) で固定する。`flake.nix` に `inputs` は無く、`flake.lock` も置かない。`tack` は `nix develop` で使える。
 
-- 追加: `.tack/pins.toml` と `flake.nix` の `<name>.follows = "empty"` の両方に書き、`tack update <name>` を実行する。開発専用で利用側から差し替えない依存（`tack` など）は、空の宣言を省く
+- 追加: `.tack/pins.toml` に書き、`tack update <name>` を実行する
 - 更新: `tack update <name>`。全体は `tack update --exclude tack` で、毎週月曜に `update-tack-pins.yml` が実行して PR を作る
 - tack 本体の更新: `tack update tack` のあと、開発シェルに入り直して `tack init --resolver` を実行し、`.tack/default.nix` を CLI と同じ版に揃える。`.tack/default.nix` は生成物なので手で編集しない
 - 上流の開発依存は `[omit_inputs]` で除外する。上流が `imports` で評価するものは除外すると壊れる
-- nix-unit の check が `Could not resolve host` で失敗したら、足りない input を `flake.nix` の `nix-unit.inputs` に渡す
+- nix-unit の check は sandbox 内で pin を取得するため、`nix-unit.allowNetwork` でネットワークを許可している
+- 利用側から依存を差し替えられるのは、利用側も tack を使う場合だけ。flake の `inputs.nur-packages.inputs.<name>.follows` は警告が出て無視される
 - 利用側から 2 段以上深い `follows`（`nur-packages.inputs.vim-overlay.inputs.nixpkgs` など）は指定できない
 
 ## パッケージの追加
