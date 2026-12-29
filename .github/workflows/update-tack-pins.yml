@@ -34,14 +34,42 @@ jobs:
           # GitHub API のレート制限を避ける
           GITHUB_TOKEN: ${{ github.token }}
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          base="$(git rev-parse HEAD)"
+
           nix develop --accept-flake-config --command tack update | tee "$RUNNER_TEMP/update.log"
           # nixpkgs の更新で tack の版が上がることがあるため、更新後の CLI で resolver (.tack/default.nix) を作り直す
           nix develop --accept-flake-config --command tack init --resolver
-          if git diff --quiet -- .tack; then
+          if ! git diff --quiet -- .tack; then
+            git commit -m "chore(deps): tack の pin を更新" -- .tack
+          fi
+
+          # パッケージのソースと hash を更新し、パッケージごとにコミットする。
+          # 一部が失敗しても、成功した分の PR は作る
+          failed=false
+          nix run --accept-flake-config .#update-packages -- --commit | tee "$RUNNER_TEMP/packages.log" || failed=true
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+
+          if [ "$(git rev-parse HEAD)" = "$base" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            { echo '```'; cat "$RUNNER_TEMP/update.log"; echo '```'; } > "$RUNNER_TEMP/body.md"
+            {
+              echo "コミットをパッケージごとに分けているため、squash merge は使わない。"
+              echo
+              git log --reverse --format='- %s' "$base..HEAD"
+              if [ "$failed" = true ]; then
+                echo
+                echo "更新に失敗し、この PR に含まれないパッケージ:"
+                echo
+                sed -n 's/^FAILED: /- /p' "$RUNNER_TEMP/packages.log"
+              fi
+              echo
+              echo '```'
+              cat "$RUNNER_TEMP/update.log"
+              echo '```'
+            } > "$RUNNER_TEMP/body.md"
           fi
 
       - name: Create GitHub App token
@@ -60,8 +88,12 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
           sign-commits: true
-          add-paths: .tack
           branch: update/tack-pins
-          commit-message: "chore(deps): tack の pin を更新"
-          title: "chore(deps): tack の pin を更新"
+          title: "chore(deps): tack の pin とパッケージを更新"
           body-path: ${{ runner.temp }}/body.md
+
+      - name: Report failed packages
+        if: ${{ steps.update.outputs.failed == 'true' }}
+        run: |
+          sed -n 's/^FAILED: /::error::/p' "$RUNNER_TEMP/packages.log"
+          exit 1
