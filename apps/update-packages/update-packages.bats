@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# nvfetcher・nix-update・nix をスタブに差し替え、一時的な git リポジトリで
+# tack・nix-update・nix をスタブに差し替え、一時的な git リポジトリで
 # update-packages.sh の振る舞いを確かめる。
 
 bats_require_minimum_version 1.5.0
@@ -10,40 +10,64 @@ setup() {
     export HOME="$BATS_TEST_TMPDIR"
     # 一時ディレクトリより上にある git リポジトリを拾わせない。
     export GIT_CEILING_DIRECTORIES="$BATS_TEST_TMPDIR"
+    export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
+    export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
 
     REPO="$BATS_TEST_TMPDIR/repo"
     git init -q "$REPO"
-    mkdir "$REPO/_sources"
     cd "$REPO" || return
+    mkdir -p .tack pkgs/pict pkgs/roots pkgs/secretlint
+    cat >.tack/pins.toml <<'EOF'
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs"
 
-    # nvfetcher が書き出す更新後の generated.json。
-    export FETCHED="$BATS_TEST_TMPDIR/fetched.json"
-    sources '{"secretlint":"1","roots":"1","pict":"1"}' >_sources/generated.json
-    cp _sources/generated.json "$FETCHED"
+[inputs.sources.secretlint]
+url = "github:secretlint/secretlint"
 
-    stub nvfetcher <<'EOF'
-cp "$FETCHED" _sources/generated.json
+[inputs.sources.roots]
+url = "github:k1LoW/roots"
+
+[inputs.sources.pict]
+url = "github:microsoft/pict"
 EOF
-    # $FAIL_PKG の更新だけ失敗させる。
-    export FAIL_PKG=""
+    lock '{"nixpkgs":"1","secretlint":"1","roots":"1","pict":"1"}' >.tack/pins.lock.json
+    for name in pict roots secretlint; do
+        echo "hash 1" >"pkgs/$name/default.nix"
+    done
+    git add -A
+    git commit -qm init
+
+    # 上流の最新版。tack update <name> は、この版を lock に書く。
+    export UPSTREAM="$BATS_TEST_TMPDIR/upstream.json"
+    cp .tack/pins.lock.json "$UPSTREAM"
+
+    # $FAIL_TACK・$FAIL_HASH のパッケージだけ失敗させる。
+    export FAIL_TACK="" FAIL_HASH=""
+    stub tack <<'EOF'
+[ "$2" != "$FAIL_TACK" ] || exit 1
+jq --arg n "$2" --slurpfile up "$UPSTREAM" '.[$n] = $up[0][$n]' .tack/pins.lock.json >"$UPSTREAM.new"
+cat "$UPSTREAM.new" >.tack/pins.lock.json
+EOF
     stub nix-update <<'EOF'
 echo "PYTHONPATH=${PYTHONPATH-unset}" >>"$CALLS"
-[ "${*: -1}" != "$FAIL_PKG" ]
+name="${*: -1}"
+[ "$name" != "$FAIL_HASH" ] || exit 1
+echo "hash updated" >"pkgs/$name/default.nix"
 EOF
     stub nix </dev/null
 }
 
-# sources <{"ソース名":"version"} の JSON>   generated.json の形に変換する。
-sources() {
-    jq 'map_values({version: .})' <<<"$1"
+# lock <{"pin 名":"tag"} の JSON>   pins.lock.json の形に変換する。
+lock() {
+    jq 'map_values({rev: "0123456789abcdef", tag: .})' <<<"$1"
 }
 
 update_packages() {
-    run --separate-stderr bash "$BATS_TEST_DIRNAME/update-packages.sh"
+    run --separate-stderr bash "$BATS_TEST_DIRNAME/update-packages.sh" "$@"
 }
 
-updated_packages() {
-    sed -n 's/^nix-update --flake --version=skip //p' "$CALLS" | sort | paste -sd' ' -
+hashed_packages() {
+    sed -n 's/^nix-update --flake --version=skip //p' "$CALLS" | paste -sd' ' -
 }
 
 @test "git リポジトリの外では何も実行せずに失敗する" {
@@ -56,69 +80,53 @@ updated_packages() {
 }
 
 @test "サブディレクトリから実行してもリポジトリルートで動く" {
-    sources '{"secretlint":"2","roots":"1","pict":"1"}' >"$FETCHED"
-    mkdir sub
-    cd sub
+    lock '{"secretlint":"2","roots":"1","pict":"1"}' >"$UPSTREAM"
+    cd pkgs
     update_packages
     [ "$status" -eq 0 ]
-    [ "$(updated_packages)" = "secretlint" ]
+    [ "$(hashed_packages)" = "secretlint" ]
 }
 
-@test "更新が無ければ nix-update を呼ばず、nix fmt は実行する" {
+@test "sources の pin だけを更新し、変更が無ければ nix-update を呼ばない" {
     update_packages
     [ "$status" -eq 0 ]
-    [[ "$output" == *"hash 再計算が必要な更新はありません"* ]]
-    [ "$(cat "$CALLS")" = "$(printf 'nvfetcher \nnix fmt')" ]
+    [[ "$output" == *"更新はありません"* ]]
+    [ "$(cat "$CALLS")" = "$(printf 'tack update %s\n' pict roots secretlint; echo 'nix fmt')" ]
 }
 
-@test "version が変わった hash 持ちパッケージだけ nix-update にかける" {
-    sources '{"secretlint":"2","roots":"1","pict":"2"}' >"$FETCHED"
+@test "pin が動いた hash 持ちパッケージだけ nix-update にかける" {
+    lock '{"secretlint":"2","roots":"1","pict":"2"}' >"$UPSTREAM"
     update_packages
     [ "$status" -eq 0 ]
-    [ "$(updated_packages)" = "secretlint" ]
+    [ "$(hashed_packages)" = "secretlint" ]
+    [ "$(jq -r .pict.tag .tack/pins.lock.json)" = 2 ]
 }
 
-@test "hash を持たないソースだけの更新は、名前を示して nix-update を省く" {
-    sources '{"secretlint":"1","roots":"1","pict":"2"}' >"$FETCHED"
+@test "タグの無い pin は rev の変化で更新を判定する" {
+    jq '.roots = {rev: "aaaaaaaaaa"}' "$UPSTREAM" >"$UPSTREAM.tmp"
+    mv "$UPSTREAM.tmp" "$UPSTREAM"
     update_packages
     [ "$status" -eq 0 ]
-    [ -z "$(updated_packages)" ]
-    [[ "$output" == *"更新はあったが hash を持たないソース:"*"  - pict"* ]]
+    [ "$(hashed_packages)" = "roots" ]
 }
 
-@test "追加されたソースは対象になり、削除されたソースは対象外になる" {
-    sources '{"secretlint":"1","laminate":"1","pict":"1"}' >"$FETCHED"
+@test "lock に無い新しい pin も対象にする" {
+    lock '{"nixpkgs":"1","secretlint":"1","pict":"1"}' >.tack/pins.lock.json
     update_packages
     [ "$status" -eq 0 ]
-    [ "$(updated_packages)" = "laminate" ]
+    [ "$(hashed_packages)" = "roots" ]
 }
 
-@test "generated.json が無い初回は hash 持ちパッケージを全て対象にする" {
-    rm _sources/generated.json
-    update_packages
-    [ "$status" -eq 0 ]
-    [ "$(updated_packages)" = "roots secretlint" ]
-}
-
-@test "nix-update が一部失敗しても残りを続け、失敗したパッケージを警告する" {
-    sources '{"secretlint":"2","roots":"2","pict":"1"}' >"$FETCHED"
-    # 対象は名前順に処理されるので、先頭の roots を失敗させる。
-    FAIL_PKG=roots
-    update_packages
-    [ "$status" -eq 0 ]
-    [ "$(updated_packages)" = "roots secretlint" ]
-    [[ "$stderr" == *"nix-update が失敗しました"*"  - roots"* ]]
+@test "一部が失敗しても残りを続け、失敗したパッケージを示して失敗する" {
+    lock '{"secretlint":"2","roots":"2","pict":"2"}' >"$UPSTREAM"
+    FAIL_TACK=pict FAIL_HASH=roots update_packages
+    [ "$status" -eq 1 ]
+    [ "$(hashed_packages)" = "roots secretlint" ]
+    [[ "$output" == *"FAILED: pict (tack update)"* ]]
+    [[ "$output" == *"FAILED: roots (nix-update)"* ]]
+    [[ "$stderr" == *"  - pict"*"  - roots"* ]]
     [[ "$stderr" != *"- secretlint"* ]]
     grep -qx 'nix fmt' "$CALLS"
-}
-
-@test "nvfetcher が失敗したら後続を実行せずに失敗する" {
-    stub nvfetcher <<'EOF'
-exit 1
-EOF
-    update_packages
-    [ "$status" -ne 0 ]
-    [ "$(cat "$CALLS")" = "nvfetcher " ]
 }
 
 @test "nix fmt が失敗したら失敗する" {
@@ -130,7 +138,7 @@ EOF
 }
 
 @test "devShell 由来の PYTHONPATH を nix-update に引き継がない" {
-    sources '{"secretlint":"2","roots":"1","pict":"1"}' >"$FETCHED"
+    lock '{"secretlint":"2","roots":"1","pict":"1"}' >"$UPSTREAM"
     PYTHONPATH=/devshell update_packages
     [ "$status" -eq 0 ]
     grep -qx 'PYTHONPATH=unset' "$CALLS"

@@ -66,7 +66,6 @@
             # `bats --recursive apps` を手元で実行できるようにする。
             inputsFrom = [ config.checks.bats ];
             packages = with pkgs; [
-              nvfetcher
               nix-update
               cachix
               config.nix-unit.package
