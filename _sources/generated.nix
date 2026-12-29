@@ -66,13 +66,13 @@
   };
   secretlint = {
     pname = "secretlint";
-    version = "v15.4.0";
+    version = "v15.5.0";
     src = fetchFromGitHub {
       owner = "secretlint";
       repo = "secretlint";
-      rev = "v15.4.0";
+      rev = "v15.5.0";
       fetchSubmodules = false;
-      sha256 = "sha256-xU8g2xFQ2XX5ariT/3dMHlIcYGhPfnQRC9EsWWJW06U=";
+      sha256 = "sha256-+6+4jUOP3QmFaifnvkrTUZmBbj1E1vT+HHWzn+mlSMw=";
     };
   };
 }
