@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: EUPL-1.2
 # tack-managed resolver. delete this line to take ownership; tack will leave it alone afterwards.
-# tack-resolver: patched patchedDiff tag version signedBy groups archive defaultType nestedGroups topFollows public flakeInputs
+# tack-resolver: patched patchedDiff tag version signedBy groups archive defaultType nestedGroups topFollows public
 
 let
   inherit (builtins)
@@ -40,7 +40,6 @@ let
     stringLength
     substring
     tail
-    toFile
     trace
     warn
     ;
@@ -160,9 +159,6 @@ let
     publicKeys = null;
   };
 
-  # recursive NAR hash of an empty file (`file:///dev/null`), used for placeholder flake inputs
-  emptyFileHash = "sha256-d6xi4mKdjkX2JFicDIv5niSzpyI0m/Hnm8GGAIU04kY=";
-
   # fetchTarball ignores access-tokens, so prefer fetchTree when available, except
   # for the public pins tack update marks
   fetchLocked =
@@ -204,12 +200,7 @@ let
         inherit (locked) narHash;
       };
     in
-    if (locked.narHash or null) == emptyFileHash then
-      {
-        outPath = toFile "source" "";
-        inherit (locked) narHash;
-      }
-    else if
+    if
       builtins ? fetchTree && !(public && archiveUrl ? ${type} && locked ? rev && locked ? narHash)
     then
       builtins.fetchTree locked
@@ -267,8 +258,6 @@ let
   call =
     {
       overrides ? { },
-      # flake `outputs` args; non-placeholder inputs override same-named pins
-      flakeInputs ? { },
       resolverDir ? ./.,
       pkgs ? null,
       system ? builtins.currentSystem or null,
@@ -329,13 +318,6 @@ let
       inheritedOverrideMeta = inheritedPolicy.meta or { };
       inheritedOmitted = inheritedPolicy.omitted or [ ];
       inheritedOmitLayers = (inheritedPolicy.omit or { }).layers or [ ];
-      flakeCandidates = intersectAttrs allPins (
-        removeAttrs flakeInputs [
-          "self"
-          "tackOverrides"
-        ]
-      );
-      isPlaceholder = cand: cand == null || (cand.narHash or null) == emptyFileHash;
       pinOverrides = removeAttrs overrides [ "__tack_policy" ];
       forcedMode =
         let
@@ -1059,13 +1041,6 @@ let
         { side, name }:
         warn "tack: ${side} input '${name}' was omitted by omit_inputs, ${name} will be null" null;
 
-      # follows paths walk these nodes rather than flake results, since reading a
-      # result's `inputs` forces its outputs, which may depend on the follower
-      inputNode = value: {
-        inherit value;
-        inputs = mapAttrs (_: inputNode) (value.inputs or { });
-      };
-
       # `pin/input/...` walks the inputs that pin was evaluated with, as a flake.nix follows does
       resolveFollows = mapAttrs (
         _: target:
@@ -1073,7 +1048,7 @@ let
           path = filter isString (split "/" target);
           name = head path;
           pin =
-            nodes.${name} or (
+            self.${name} or (
               if
                 any (alias: all_follow.${alias} == name && substring 0 5 alias != "tack:") (attrNames all_follow)
               then
@@ -1083,7 +1058,8 @@ let
             );
         in
         foldl' (
-          node: key: node.inputs.${key} or (throw "tack: follows target '${target}' has no input '${key}'")
+          node: key:
+          (node.inputs or { }).${key} or (throw "tack: follows target '${target}' has no input '${key}'")
         ) pin (tail path)
       );
 
@@ -1164,15 +1140,13 @@ let
           location = "inherited follows";
         };
 
-      followNodesForSide =
+      followOverridesForSide =
         { side, policy }:
         followLayersForSide {
           inherit side policy;
           resolve = resolveFollows;
-          inherited = mapAttrs (_: inputNode) policy.inherited;
+          inherited = policy.inherited;
         };
-
-      followOverridesForSide = args: mapAttrs (_: node: node.value) (followNodesForSide args);
 
       followMetaForSide =
         { side, policy }:
@@ -1286,7 +1260,7 @@ let
               value;
         };
 
-      mkCallerNodes =
+      mkCallerInputs =
         {
           upLock,
           nodeName,
@@ -1308,10 +1282,10 @@ let
                 name = n;
               }
             then
-              inputNode (omittedInput {
+              omittedInput {
                 side = "flake";
                 name = n;
-              })
+              }
             else if upLock != null then
               let
                 ref =
@@ -1319,8 +1293,9 @@ let
                     or (throw "tack: input '${n}' declared but not in flake.lock node '${nodeName}'");
                 # a lock follows path names the root's input, which may itself be followed or omitted
                 followed = foldl' (
-                  node: key:
-                  node.inputs.${key} or (throw "tack: follows path dead-end: no input '${key}' along ${toString ref}")
+                  value: key:
+                  (value.inputs or { }).${key}
+                    or (throw "tack: follows path dead-end: no input '${key}' along ${toString ref}")
                 ) rootInputs.${head ref} (tail ref);
                 childName = resolveSpec {
                   inherit upLock;
@@ -1343,15 +1318,13 @@ let
                   follows = deepFollows;
                 }
               else if childNode.locked ? dir then
-                inputNode (
-                  childSrc
-                  // {
-                    outPath = childSrc.outPath + "/" + childNode.locked.dir;
-                    sourceInfo = childSrc;
-                  }
-                )
+                childSrc
+                // {
+                  outPath = childSrc.outPath + "/" + childNode.locked.dir;
+                  sourceInfo = childSrc;
+                }
               else
-                inputNode childSrc
+                childSrc
             else
               throw "tack: no flake.lock; cannot resolve input '${n}'"
           )
@@ -1393,13 +1366,13 @@ let
             dir = flakeDir;
             inherit omit levelFollows deepFollows;
           };
-          flakeLevel = intersectAttrs (raw.inputs or { }) (followNodesForSide {
+          flakeLevel = intersectAttrs (raw.inputs or { }) (followOverridesForSide {
             side = "flake";
             policy = levelFollows;
           });
 
           # deep follows pass down raw, so each descendant re-projects per side
-          callerNodes = mkCallerNodes {
+          callerInputs = mkCallerInputs {
             inherit
               upLock
               nodeName
@@ -1409,9 +1382,8 @@ let
             rawInputs = raw.inputs or { };
             levelOverrides = flakeLevel;
             selfFollowed = levelFollows.selfFollowed or [ ];
-            rootInputs = if rootInputs == null then callerNodes else rootInputs;
+            rootInputs = if rootInputs == null then callerInputs else rootInputs;
           };
-          callerInputs = mapAttrs (_: node: node.value) callerNodes;
 
           # upstream declares its outputs forward tackOverrides; a closed `{ self }:`
           # would throw on the extra kwarg, so forward only when declared
@@ -1432,10 +1404,7 @@ let
               ;
           });
         in
-        {
-          value = result;
-          inputs = callerNodes;
-        };
+        result;
 
       evalTransitive =
         {
@@ -1547,10 +1516,10 @@ let
           ]
           (
             if pinType == "fixed" then
-              inputNode (fetchFixed {
+              fetchFixed {
                 inherit name;
                 entry = lock.${name};
-              })
+              }
             else
               let
                 sourceInfo =
@@ -1571,9 +1540,9 @@ let
               else if
                 pinFetchMode pin == "build" && node.archive or null != null && (pin.patches or [ ]) == [ ]
               then
-                inputNode (fetchArchive node + subdir)
+                fetchArchive node + subdir
               else
-                inputNode (evalFetch {
+                evalFetch {
                   inherit
                     sourceInfo
                     name
@@ -1581,7 +1550,7 @@ let
                     subdir
                     omit
                     ;
-                })
+                }
           );
 
       # undeclared lock entries are synthesised into toplevels by auto-dedup
@@ -1612,9 +1581,9 @@ let
               ;
           }
         else
-          inputNode sourceInfo;
+          sourceInfo;
 
-      baseNodes =
+      self =
         (mapAttrs (name: pin: loadPin { inherit name pin; }) declared)
         // listToAttrs (
           map (name: {
@@ -1622,29 +1591,15 @@ let
             value = autoPin name;
           }) autoNames
         )
-        // resolveFollows topFollows;
+        // resolveFollows topFollows
+        // pinOverrides;
 
-      nodes =
-        baseNodes
-        // mapAttrs (
-          name: cand: if isPlaceholder cand then baseNodes.${name} else inputNode cand
-        ) flakeCandidates
-        // mapAttrs (_: inputNode) pinOverrides;
-
-      self = mapAttrs (_: node: node.value) nodes;
-
-      baseMeta =
+      selfMeta = removeAttrs (
         mapAttrs (name: _: pinMeta name) (removeAttrs self (attrNames pinOverrides ++ attrNames topFollows))
         // mapAttrs (_: target: {
           type = "follows";
           follows = target;
-        }) (removeAttrs topFollows (attrNames pinOverrides));
-
-      selfMeta = removeAttrs (
-        baseMeta
-        // mapAttrs (
-          name: cand: if isPlaceholder cand then baseMeta.${name} else { type = "flake"; }
-        ) flakeCandidates
+        }) (removeAttrs topFollows (attrNames pinOverrides))
         // mapAttrs (name: _: inheritedOverrideMeta.${name} or { type = "upstream"; }) pinOverrides
       ) inheritedOmitted;
     in

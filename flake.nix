@@ -52,7 +52,6 @@
       perSystem =
         {
           config,
-          inputs',
           lib,
           pkgs,
           ...
@@ -69,8 +68,7 @@
               nix-update
               cachix
               config.nix-unit.package
-              # .tack/default.nix と版を揃えるため、nixpkgs 版ではなく上流の pin を使う。
-              inputs'.tack.packages.tack
+              tack
             ];
           };
 
