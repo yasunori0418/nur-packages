@@ -85,7 +85,7 @@ tack で `nixpkgs` を差し替えると、ストアパスが変わってキャ�
 | `nix run .#update-packages`  | 上流ソースと各パッケージの hash を更新する（コミットは手動） |
 | `tack update`                | flake の依存を更新する（開発シェル内で実行）                 |
 
-flake の依存は `flake.lock` ではなく [tack](https://github.com/manic-systems/tack) で固定しています。定義は `.tack/pins.toml`、リビジョンは `.tack/pins.lock.json` にあります。
+flake の依存とパッケージのソースは、`flake.lock` ではなく [tack](https://github.com/manic-systems/tack) で固定しています。定義は `.tack/pins.toml`、リビジョンは `.tack/pins.lock.json` にあります。
 
 ## ライセンス
 

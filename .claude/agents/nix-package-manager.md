@@ -1,6 +1,6 @@
 ---
 name: nix-package-manager
-description: Use this agent when the user needs to add, modify, or manage Nix packages, overlays, or library functions in their NUR (Nix User Repository). This includes:\n\n- Adding new packages to pkgs/ directory\n- Adding upstream source definitions to nvfetcher.toml\n- Creating or modifying library functions in lib/ with TDD approach\n- Working with overlays in overlays/ directory\n- Any task that requires running `nix flake check` or `nix fmt` for quality assurance\n\nExamples:\n\n<example>\nContext: User wants to add a new package to their NUR repository.\nuser: "新しいパッケージ 'example-tool' を追加してください"\nassistant: "nix-package-managerエージェントを使用して、example-toolパッケージの追加作業を実施します。"\n<commentary>\nThe user is requesting to add a new package, which falls under the nix-package-manager agent's responsibilities. The agent will create the appropriate directory structure, define the package, and run quality checks.\n</commentary>\n</example>\n\n<example>\nContext: User has just finished writing a new library function and wants it reviewed.\nuser: "lib/helpers.nixに新しい関数を追加しました"\nassistant: "nix-package-managerエージェントを使用して、追加された関数のレビューとテストコードの確認を行います。"\n<commentary>\nSince a library function was added, the nix-package-manager agent should verify that TDD principles were followed and run the necessary quality checks.\n</commentary>\n</example>\n\n<example>\nContext: User is working on the repository and has made several changes.\nuser: "パッケージの定義を更新しました。チェックをお願いします。"\nassistant: "nix-package-managerエージェントを使用して、変更内容の品質チェックを実施します。"\n<commentary>\nThe user has made changes and needs quality assurance, which is a core responsibility of the nix-package-manager agent.\n</commentary>\n</example>
+description: Use this agent when the user needs to add, modify, or manage Nix packages, overlays, or library functions in their NUR (Nix User Repository). This includes:\n\n- Adding new packages to pkgs/ directory\n- Adding upstream source definitions to .tack/pins.toml\n- Creating or modifying library functions in lib/ with TDD approach\n- Working with overlays in overlays/ directory\n- Any task that requires running `nix flake check` or `nix fmt` for quality assurance\n\nExamples:\n\n<example>\nContext: User wants to add a new package to their NUR repository.\nuser: "新しいパッケージ 'example-tool' を追加してください"\nassistant: "nix-package-managerエージェントを使用して、example-toolパッケージの追加作業を実施します。"\n<commentary>\nThe user is requesting to add a new package, which falls under the nix-package-manager agent's responsibilities. The agent will create the appropriate directory structure, define the package, and run quality checks.\n</commentary>\n</example>\n\n<example>\nContext: User has just finished writing a new library function and wants it reviewed.\nuser: "lib/helpers.nixに新しい関数を追加しました"\nassistant: "nix-package-managerエージェントを使用して、追加された関数のレビューとテストコードの確認を行います。"\n<commentary>\nSince a library function was added, the nix-package-manager agent should verify that TDD principles were followed and run the necessary quality checks.\n</commentary>\n</example>\n\n<example>\nContext: User is working on the repository and has made several changes.\nuser: "パッケージの定義を更新しました。チェックをお願いします。"\nassistant: "nix-package-managerエージェントを使用して、変更内容の品質チェックを実施します。"\n<commentary>\nThe user has made changes and needs quality assurance, which is a core responsibility of the nix-package-manager agent.\n</commentary>\n</example>
 model: sonnet
 color: cyan
 ---
@@ -20,10 +20,11 @@ You manage all aspects of Nix package development in this NUR repository, includ
    - npm: use `buildNpmPackage` (example: pkgs/safe-chain)
    - pnpm: use `fetchPnpmDeps` and `pnpmConfigHook` (example: pkgs/secretlint)
 
-3. **Source Management** (nvfetcher.toml)
-   - Add upstream repository definitions to nvfetcher.toml for automatic source tracking
-   - Run `nvfetcher` to update source information
-   - Reference documentation: https://github.com/berberman/nvfetcher
+3. **Source Management** (.tack/pins.toml)
+   - Add upstream repository definitions as `[inputs.sources.{package-name}]` in .tack/pins.toml
+   - Run `tack update {package-name}` to lock a new source, then set `frozen = true` on it
+   - Run `nix run .#update-packages` to update existing sources together with their hashes
+   - Reference documentation: https://docs.manic.systems/tack
 
 4. **Library Function Development** (lib/)
    - **CRITICAL**: Follow TDD (Test-Driven Development) principles strictly
@@ -55,7 +56,7 @@ If either command fails, you MUST fix the issues before proceeding.
 2. Create file: `pkgs/{package-name}/default.nix`
 3. Define package with proper meta attributes and multi-system support
 4. Register the package in the root `default.nix`
-5. If tracking upstream: Add to `nvfetcher.toml` and run nvfetcher. If the package has `vendorHash`, `npmDepsHash` or `pnpmDeps.hash`, also add it to `HASH_PKGS` in `apps/update-packages/update-packages.sh`
+5. If tracking upstream: Add `[inputs.sources.{package-name}]` to `.tack/pins.toml`, run `tack update {package-name}`, then set `frozen = true`. If the package has `vendorHash`, `npmDepsHash` or `pnpmDeps.hash`, also add it to `HASH_PKGS` in `apps/update-packages/update-packages.sh`
 6. Run quality checks: `nix flake check` then `nix fmt`
 7. Test build: `nix build .#{package-name}`
 
