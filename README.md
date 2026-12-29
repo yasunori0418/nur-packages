@@ -69,7 +69,9 @@ home-manager では `environment.systemPackages` を `home.packages` に読み�
 }
 ```
 
-input の `nixpkgs` を `follows` で差し替えると、ストアパスが変わってキャッシュを利用できなくなることがあります。`follows` で差し替えられるのは直下の input だけで、`inputs.nur-packages.inputs.vim-overlay.inputs.nixpkgs` のような 2 段以上深い指定はできません。
+依存を `follows` で差し替えられるのは、利用側も [tack](https://github.com/manic-systems/tack) で依存を管理している場合だけです。flake の `inputs.nur-packages.inputs.nixpkgs.follows` は、警告が出て無視されます。
+
+tack で `nixpkgs` を差し替えると、ストアパスが変わってキャッシュを利用できなくなることがあります。差し替えられるのは直下の依存だけで、`inputs.nur-packages.inputs.vim-overlay.inputs.nixpkgs` のような 2 段以上深い指定はできません。
 
 ## 開発
 

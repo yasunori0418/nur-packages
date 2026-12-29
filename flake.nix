@@ -1,23 +1,5 @@
 {
   description = "My personal NUR repository";
-  # 実体は .tack/pins.toml。利用側の follows と nix-unit の --override-input を受けるための空の宣言。
-  inputs = {
-    empty = {
-      url = "file:///dev/null";
-      flake = false;
-    };
-    deno-overlay.follows = "empty";
-    flake-parts.follows = "empty";
-    nix-unit.follows = "empty";
-    nixpkgs.follows = "empty";
-    rust-overlay.follows = "empty";
-    sara.follows = "empty";
-    treefmt-nix.follows = "empty";
-    vim-overlay.follows = "empty";
-    worktrunk.follows = "empty";
-    xremap-flake.follows = "empty";
-  };
-
   nixConfig = {
     extra-substituters = [
       "https://cache.nixos.org/"
@@ -37,11 +19,12 @@
   outputs =
     { self, ... }@args:
     let
+      # 依存は flake の inputs ではなく .tack/pins.toml で管理する。
+      # tackOverrides は、tack を使う利用側からの follows を受け取る。
       pins =
         removeAttrs
           ((import ./.tack) {
             overrides = args.tackOverrides or { };
-            flakeInputs = args;
           })
           [
             "_meta"
@@ -86,7 +69,7 @@
               nix-update
               cachix
               config.nix-unit.package
-              # nixpkgs の tack 2.0.0 は flakeInputs に対応せず、入れ子の評価で無限再帰する。
+              # .tack/default.nix と版を揃えるため、nixpkgs 版ではなく上流の pin を使う。
               inputs'.tack.packages.tack
             ];
           };
@@ -95,21 +78,10 @@
           treefmt.imports = [ ./treefmt.nix ];
 
           # checks.nix-unit と tests.systems.<system> を定義する。
-          # check は sandbox 内で flake を再評価するため、mkFlake の評価に必要な input を渡す。
+          # check は sandbox 内で flake を再評価する。flake の inputs が無く依存を --override-input で
+          # 渡せないため、tack が pin を取得できるようネットワークを許可する。
           nix-unit = {
-            inputs = {
-              inherit (inputs)
-                nixpkgs
-                flake-parts
-                treefmt-nix
-                nix-unit
-                ;
-              "flake-parts/nixpkgs-lib" = inputs.nixpkgs;
-              "nix-unit/nixpkgs" = inputs.nixpkgs;
-              "nix-unit/treefmt-nix" = inputs.treefmt-nix;
-              "nix-unit/nix-github-actions" = inputs.nixpkgs; # 取得を防ぐための仮の値。評価されない。
-              "treefmt-nix/nixpkgs" = inputs.nixpkgs;
-            };
+            allowNetwork = true;
             tests.lib = import ./lib/default_test.nix { inherit pkgs; };
           };
         };
